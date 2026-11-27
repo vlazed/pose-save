@@ -239,34 +239,38 @@ if SERVER then
 
 				-- log("Set " .. name .. " pose")
 				if po then
-					-- local ppo = entity:GetPhysicsObjectNum(BoneToPhysBone(entity, entity:LookupBone(p.parent)))
+					local ppo = entity:GetPhysicsObjectNum(BoneToPhysBone(entity, entity:LookupBone(p.parent)))
 
-					-- local pos, ang = p.pos, p.ang
-					-- if ppo then
-					-- 	pos, ang = LocalToWorld(pos, ang, ppo:GetPos(), ppo:GetAngles())
-					-- else
-					-- 	-- print("Recursing")
-					-- 	-- print("Start at", name)
-					-- 	-- Recurse until the parent bone is physical. Meanwhile, accumulate local transforms for nonphysical bones
-					-- 	local walk = p
-					-- 	local parentPhysBone = BoneToPhysBone(entity, entity:LookupBone(walk.parent))
-					-- 	local i, max = 0, 255
-					-- 	while pose.transforms[walk.parent] and parentPhysBone == -1 and i < max do
-					-- 		-- print(walk.parent)
-					-- 		walk = pose.transforms[walk.parent]
-					-- 		pos, ang = LocalToWorld(pos, ang, walk.pos, walk.ang)
-					-- 		parentPhysBone = BoneToPhysBone(entity, entity:LookupBone(walk.parent))
-					-- 		i = i + 1
-					-- 	end
-					-- 	-- print("Final parent", walk.parent)
-
-					-- 	ppo = entity:GetPhysicsObjectNum(parentPhysBone)
-					-- 	pos, ang = LocalToWorld(pos, ang, ppo:GetPos(), ppo:GetAngles())
-					-- end
-					po:EnableMotion(true)
+					local pos, ang
+					if p.worldPos then
+						pos, ang = p.worldPos, p.worldAng
+					else
+						pos, ang = p.pos, p.ang
+						if ppo then
+							pos, ang = LocalToWorld(pos, ang, ppo:GetPos(), ppo:GetAngles())
+						else
+							-- print("Recursing")
+							-- print("Start at", name)
+							-- Recurse until the parent bone is physical. Meanwhile, accumulate local transforms for nonphysical bones
+							local walk = p
+							local parentPhysBone = BoneToPhysBone(entity, entity:LookupBone(walk.parent))
+							local i, max = 0, 255
+							while pose.transforms[walk.parent] and parentPhysBone == -1 and i < max do
+								-- print(walk.parent)
+								walk = pose.transforms[walk.parent]
+								pos, ang = LocalToWorld(pos, ang, walk.pos, walk.ang)
+								parentPhysBone = BoneToPhysBone(entity, entity:LookupBone(walk.parent))
+								i = i + 1
+							end
+							-- print("Final parent", walk.parent)
+	
+							ppo = entity:GetPhysicsObjectNum(parentPhysBone)
+							pos, ang = LocalToWorld(pos, ang, ppo:GetPos(), ppo:GetAngles())
+						end
+					end
 					po:Wake()
-					po:SetPos(p.worldPos, true)
-					po:SetAngles(p.worldAng)
+					po:SetPos(pos, true)
+					po:SetAngles(ang)
 					po:EnableMotion(false)
 					po:Wake()
 				else
