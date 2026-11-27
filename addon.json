@@ -1,0 +1,18 @@
+{
+  "title": "Ragdoll Pose Saver",
+  "type": "tool",
+  "tags": [
+    "build"
+  ],
+  "ignore": [
+    "media/*",
+    "dupes/*",
+    "comparison.md",
+    "*.h",
+    "*.hlsl",
+    "*.exe",
+    "*.bat",
+    "article.md",
+    "sound/*"
+  ]
+}
