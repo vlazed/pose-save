@@ -122,6 +122,9 @@ do
 	---@param bone integer Bone id
 	---@return integer physBone Physics object id
 	function BoneToPhysBone(ent, bone)
+		if not bone then
+			return -1
+		end
 		local model = ent:GetModel()
 		if boneToPhysMap[model] and boneToPhysMap[model][bone] then
 			return boneToPhysMap[model][bone]
